@@ -248,6 +248,9 @@ td.no { color: var(--red); font-weight: 700; }
   background: #2b2b2b; color: #fff; font-size: 0.95rem; box-shadow: var(--shadow);
 }
 
+.hero-logo { display: block; width: 200px; height: auto; margin: 0 auto 4px; }
+.footer-logo { display: block; width: 150px; height: auto; margin: 0 auto 8px; opacity: 0.9; }
+
 .footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0 16px 30px; }
 
 @media (max-width: 640px) {

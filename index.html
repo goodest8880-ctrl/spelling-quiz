@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>맞춤법 쑥쑥 퀴즈</title>
+  <meta name="claude:search" content="초등 저학년, 초등 고학년, 중학생 수준으로 나뉜 한글 맞춤법 퀴즈 웹사이트예요. 별명을 적고 수준을 고르면 빈칸에 들어갈 바른 말을 고르고, 답마다 이유와 기억 팁이 나와요. 날짜별 점수와 오답 노트를 저장하고 결과를 인쇄하거나 내려받을 수 있어요. 밝은 크림색 바탕에 초록색 버튼을 쓴 어린이용 학습 사이트예요.">
+  <meta name="description" content="초등 저학년, 초등 고학년, 중학생을 위한 맞춤법 퀴즈. 틀린 이유와 기억 팁으로 맞춤법을 쏙쏙 익혀요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <button type="button" class="brand" data-go="home">🌱 맞춤법 쑥쑥</button>
+    <nav class="nav">
+      <span id="who" class="who" hidden></span>
+      <button type="button" class="nav-btn" data-go="home">홈</button>
+      <button type="button" class="nav-btn" data-go="records">📒 내 기록</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- 홈 -->
+    <section id="screen-home" class="screen">
+      <div class="hero">
+        <h1>맞춤법 쑥쑥 퀴즈</h1>
+        <p class="hero-sub">헷갈리는 맞춤법, <b>이유</b>와 <b>기억 팁</b>으로 쏙쏙 외워요!</p>
+        <div class="hero-tip">
+          <span class="hero-tip-label">💡 이런 식으로 기억해요</span>
+          <p>무릎에 <b>피</b>가 나면 <b>아프</b>니까 받침은 <b class="hl">ㅍ</b>!</p>
+        </div>
+      </div>
+
+      <form id="start-form" class="card start-card" novalidate>
+        <div class="step">
+          <label for="nickname" class="step-title"><span class="step-no">1</span> 별명을 적어 주세요</label>
+          <input id="nickname" name="nickname" type="text" maxlength="12" autocomplete="off" placeholder="예: 맞춤법왕" required>
+          <p class="hint">별명으로 날짜별 점수와 오답 노트를 저장해요. (이 기기에만 저장돼요)</p>
+        </div>
+
+        <div class="step">
+          <span class="step-title"><span class="step-no">2</span> 몇 문제를 풀까요?</span>
+          <div class="seg" role="radiogroup" aria-label="문제 수">
+            <label><input type="radio" name="count" value="10" checked><span>10문제</span></label>
+            <label><input type="radio" name="count" value="20"><span>20문제</span></label>
+            <label><input type="radio" name="count" value="30"><span>전체 30문제</span></label>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-title"><span class="step-no">3</span> 수준을 골라 시작해요</span>
+          <div id="level-list" class="levels"></div>
+        </div>
+        <p id="home-error" class="error" role="alert"></p>
+      </form>
+
+      <div id="review-banner" class="card review-banner" hidden>
+        <div>
+          <b>📒 복습할 문제가 <span id="review-count">0</span>개 있어요!</b>
+          <p class="hint">전에 틀린 문제만 모아서 다시 풀 수 있어요.</p>
+        </div>
+        <button type="button" id="btn-home-review" class="btn accent">오답 노트 풀기</button>
+      </div>
+    </section>
+
+    <!-- 퀴즈 -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="quiz-head">
+        <span id="quiz-level" class="badge"></span>
+        <span id="quiz-count" class="quiz-count"></span>
+        <span id="quiz-score" class="quiz-score"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+
+      <div class="card question-card">
+        <p id="q-category" class="q-category"></p>
+        <p id="q-sentence" class="q-sentence"></p>
+        <p class="q-help">빈칸에 들어갈 바른 말을 골라 보세요.</p>
+        <div id="choices" class="choices"></div>
+      </div>
+
+      <div id="feedback" class="feedback" aria-live="polite" hidden></div>
+
+      <div class="quiz-actions">
+        <button type="button" id="btn-quit" class="btn ghost">그만하기</button>
+        <button type="button" id="btn-next" class="btn primary" hidden>다음 문제 →</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section id="screen-result" class="screen" hidden>
+      <div id="result-report" class="report"></div>
+      <div class="actions no-print">
+        <button type="button" id="btn-retry-wrong" class="btn accent">❌ 틀린 문제만 다시 풀기</button>
+        <button type="button" id="btn-again" class="btn primary">🔄 새 문제 풀기</button>
+        <button type="button" class="btn" data-action="print">🖨️ 인쇄 / PDF로 저장</button>
+        <button type="button" id="btn-download-result" class="btn">💾 결과 파일 내려받기</button>
+        <button type="button" class="btn ghost" data-go="home">🏠 처음으로</button>
+      </div>
+    </section>
+
+    <!-- 내 기록 -->
+    <section id="screen-records" class="screen" hidden>
+      <div id="records-report" class="report"></div>
+      <div class="actions no-print">
+        <button type="button" id="btn-records-review" class="btn accent">📒 오답 노트 문제 풀기</button>
+        <button type="button" class="btn" data-action="print">🖨️ 인쇄 / PDF로 저장</button>
+        <button type="button" id="btn-download-records" class="btn">💾 기록 파일 내려받기</button>
+        <button type="button" id="btn-clear-records" class="btn danger">🗑️ 이 별명의 기록 지우기</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast no-print" role="status" hidden></div>
+
+  <footer class="footer no-print">
+    <p>기록은 이 기기의 브라우저에만 저장돼요. 다른 기기에서도 보려면 결과 파일을 내려받아 두세요.</p>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

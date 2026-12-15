@@ -4,9 +4,9 @@
   var DATA = window.QUIZ_DATA;
   var STORE_KEY = 'spellingQuiz.v1';
   var LEVEL_STYLE = {
-    low: { emoji: '🐣', cls: 'low', topics: '받침, 겹받침, 소리와 다른 글자' },
-    mid: { emoji: '🚀', cls: 'mid', topics: '되/돼, 안/않, 사이시옷, 띄어쓰기' },
-    high: { emoji: '🎓', cls: 'high', topics: '로서/로써, 한자어, 기본형 찾기' }
+    low: { step: '새싹 단계', icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 54h40" class="ln"/><path d="M32 54V36" class="ln"/><path d="M32 38c-10 0-16-6-16-14 9 0 16 5 16 14z" class="lf"/><path d="M32 34c0-9 6-15 15-15 0 9-6 15-15 15z" class="lf"/></svg>', cls: 'low', topics: '받침, 겹받침, 소리와 다른 글자' },
+    mid: { step: '줄기 단계', icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 56h40" class="ln"/><path d="M32 56V18" class="ln"/><path d="M32 44c-11 0-17-6-17-14 10 0 17 5 17 14z" class="lf"/><path d="M32 36c0-10 7-16 17-16 0 10-7 16-17 16z" class="lf"/><path d="M32 24c-7 0-11-4-11-10 6 0 11 4 11 10z" class="lf"/></svg>', cls: 'mid', topics: '되/돼, 안/않, 사이시옷, 띄어쓰기' },
+    high: { step: '나무 단계', icon: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 57h44" class="ln"/><path d="M32 57V34M32 44l-7-6M32 40l8-7" class="ln"/><path d="M32 8c12 0 20 8 20 17 0 8-7 13-14 13H26c-7 0-14-5-14-13 0-9 8-17 20-17z" class="lf"/></svg>', cls: 'high', topics: '로서/로써, 한자어, 기본형 찾기' }
   };
   var PRAISE = ['최고예요!', '잘했어요!', '멋져요!', '훌륭해요!', '맞춤법 박사님!'];
 
@@ -43,10 +43,10 @@
   function fullSentence(q, word) { return esc(q.sentence).replace('___', '<b>' + esc(word) + '</b>'); }
   function pct(a) { return a.total ? Math.round(a.correct / a.total * 100) : 0; }
   function scoreMsg(p) {
-    if (p === 100) return '완벽해요! 맞춤법 박사님이에요 🏆';
-    if (p >= 80) return '아주 잘했어요! 조금만 더 하면 만점이에요 🌟';
-    if (p >= 50) return '좋아요! 틀린 문제만 다시 보면 금방 늘어요 💪';
-    return '괜찮아요! 기억 팁을 읽고 다시 도전해 봐요 🌱';
+    if (p === 100) return '완벽해요! 맞춤법 박사님이에요';
+    if (p >= 80) return '아주 잘했어요! 조금만 더 하면 만점이에요';
+    if (p >= 50) return '좋아요! 틀린 문제만 다시 보면 금방 늘어요';
+    return '괜찮아요! 기억 팁을 읽고 다시 도전해 봐요';
   }
 
   // ---------- 문제 색인 ----------
@@ -101,7 +101,7 @@
   }
   function updateWho() {
     var who = $('#who');
-    if (state.nick) { who.textContent = '👤 ' + state.nick; who.hidden = false; } else { who.hidden = true; }
+    if (state.nick) { who.textContent = state.nick + ' 님'; who.hidden = false; } else { who.hidden = true; }
   }
   function setNick(nick) {
     state.nick = nick;
@@ -125,13 +125,14 @@
   // ---------- 홈 ----------
   function renderLevelCards() {
     $('#level-list').innerHTML = DATA.levels.map(function (lv) {
-      var st = LEVEL_STYLE[lv.id] || { emoji: '📘', cls: 'low', topics: '' };
+      var st = LEVEL_STYLE[lv.id] || { step: '', icon: '', cls: 'low', topics: '' };
       return '<button type="button" class="level-card level-' + st.cls + '" data-level="' + esc(lv.id) + '">' +
-        '<span class="lv-emoji" aria-hidden="true">' + st.emoji + '</span>' +
+        '<span class="lv-icon">' + st.icon + '</span>' +
+        '<span class="lv-step">' + esc(st.step) + '</span>' +
         '<span class="lv-name">' + esc(lv.name) + '</span>' +
         '<span class="lv-grades">' + esc(lv.grades) + ' · ' + lv.questions.length + '문항</span>' +
         '<span class="lv-topics">' + esc(st.topics) + '</span>' +
-        '<span class="lv-go">시작하기 →</span></button>';
+        '<span class="lv-go">시작하기</span></button>';
     }).join('');
   }
   function updateReviewBanner() {
@@ -177,7 +178,7 @@
     r.answered = false;
     var badge = $('#quiz-level');
     if (r.mode === 'review') {
-      badge.textContent = '📒 ' + r.title;
+      badge.textContent = r.title;
       badge.className = 'badge review';
     } else {
       badge.textContent = q.levelName;
@@ -227,19 +228,19 @@
     fb.className = 'feedback ' + (ok ? 'good' : 'bad');
     fb.innerHTML =
       (ok
-        ? '<p class="fb-title">⭕ 정답! ' + PRAISE[Math.floor(Math.random() * PRAISE.length)] + '</p>'
-        : '<p class="fb-title">❌ 아쉬워요! 정답: ' + esc(q.answer) + '</p>') +
+        ? '<p class="fb-title"><span class="mark ok">정답</span>' + PRAISE[Math.floor(Math.random() * PRAISE.length)] + '</p>'
+        : '<p class="fb-title"><span class="mark no">아쉬워요</span>정답은 ' + esc(q.answer) + '</p>') +
       '<p class="fb-sentence">' + fullSentence(q, q.answer) + '</p>' +
       '<p class="fb-explain"><b>왜 그럴까?</b> ' + esc(q.explain) + '</p>' +
-      '<p class="fb-tip"><span class="fb-tip-label">💡 기억 팁</span>' + esc(q.tip) + '</p>' +
-      (ok ? '' : '<p class="fb-note">📒 이 문제는 오답 노트에 저장했어요. 나중에 다시 풀어 봐요!</p>');
+      '<p class="fb-tip"><span class="fb-tip-label">기억 팁</span>' + esc(q.tip) + '</p>' +
+      (ok ? '' : '<p class="fb-note">이 문제는 오답 노트에 저장했어요. 나중에 다시 풀어 봐요!</p>');
     fb.hidden = false;
     updateScoreLabel();
     $('#progress-bar').style.width = ((r.idx + 1) / r.questions.length * 100) + '%';
 
     var last = r.idx === r.questions.length - 1;
     var next = $('#btn-next');
-    next.textContent = last ? '결과 보기 🎉' : '다음 문제 →';
+    next.textContent = last ? '결과 보기' : '다음 문제 →';
     next.hidden = false;
     try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
     if (fb.scrollIntoView) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -315,28 +316,28 @@
       '<p class="nc-sentence">' + fullSentence(q, q.answer) + '</p>' +
       (opt.mine ? '<p class="nc-mine">내가 고른 답: ' + esc(opt.mine) + '</p>' : '') +
       '<p class="nc-explain"><b>왜 그럴까?</b> ' + esc(q.explain) + '</p>' +
-      '<p class="nc-tip">💡 <b>기억 팁</b> ' + esc(q.tip) + '</p></div>';
+      '<p class="nc-tip"><b>기억 팁</b> ' + esc(q.tip) + '</p></div>';
   }
 
   function resultReportHTML(nick, a) {
     var p = pct(a);
     var wrong = a.items.filter(function (i) { return !i.correct; });
-    var h = '<h2>📝 ' + esc(nick) + '의 퀴즈 결과</h2>' +
+    var h = '<h2>' + esc(nick) + '의 퀴즈 결과</h2>' +
       '<p class="meta">' + fmtDate(a.date) + ' · ' + esc(a.title) +
       (a.total < a.planned ? ' · ' + a.planned + '문제 중 ' + a.total + '문제까지 풀었어요' : '') + '</p>' +
       '<div class="score-box"><span class="score-big">' + p + '점</span><div>' +
       '<p class="score-msg">' + scoreMsg(p) + '</p>' +
       '<p class="meta" style="margin:4px 0 0">' + a.total + '문제 중 ' + a.correct + '문제를 맞혔어요.</p></div></div>';
-    h += '<h3>❌ 틀린 문제 다시 보기 (' + wrong.length + '개)</h3>';
+    h += '<h3>틀린 문제 다시 보기 (' + wrong.length + '개)</h3>';
     h += wrong.length
       ? wrong.map(function (i) { return noteCard(Q[i.id], { mine: i.chosen }); }).join('')
-      : '<p class="empty">틀린 문제가 하나도 없어요. 정말 대단해요! 🏆</p>';
-    h += '<h3>📋 전체 문제</h3><table><thead><tr><th>번호</th><th>바른 문장</th><th>내가 고른 답</th><th>결과</th></tr></thead><tbody>' +
+      : '<p class="empty">틀린 문제가 하나도 없어요. 정말 대단해요!</p>';
+    h += '<h3>전체 문제</h3><table><thead><tr><th>번호</th><th>바른 문장</th><th>내가 고른 답</th><th>결과</th></tr></thead><tbody>' +
       a.items.map(function (i, n) {
         var q = Q[i.id];
         if (!q) return '';
         return '<tr><td>' + (n + 1) + '</td><td>' + fullSentence(q, q.answer) + '</td><td>' + esc(i.chosen) + '</td>' +
-          '<td class="' + (i.correct ? 'ok' : 'no') + '">' + (i.correct ? '⭕ 정답' : '❌ 오답') + '</td></tr>';
+          '<td class="' + (i.correct ? 'ok' : 'no') + '">' + (i.correct ? '<span class="mark ok">정답</span>' : '<span class="mark no">오답</span>') + '</td></tr>';
       }).join('') + '</tbody></table>';
     return h;
   }
@@ -345,7 +346,7 @@
     $('#result-report').innerHTML = resultReportHTML(state.nick, a);
     var wrongCount = a.items.filter(function (i) { return !i.correct; }).length;
     $('#btn-retry-wrong').hidden = wrongCount === 0;
-    $('#btn-again').textContent = a.mode === 'normal' ? '🔄 같은 수준 새 문제 풀기' : '🔄 다른 문제 풀기';
+    $('#btn-again').textContent = a.mode === 'normal' ? '같은 수준 새 문제 풀기' : '다른 문제 풀기';
     show('result');
   }
 
@@ -364,7 +365,7 @@
     });
     var done = notes.filter(function (n) { return n.cleared; });
 
-    var h = '<h2>📒 ' + esc(nick) + '의 맞춤법 기록</h2>' +
+    var h = '<h2>' + esc(nick) + '의 맞춤법 기록</h2>' +
       '<p class="meta">' + fmtDate(new Date().toISOString()) + ' 기준</p>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + u.attempts.length + '번</b><span>퀴즈 도전</span></div>' +
@@ -372,7 +373,7 @@
       '<div class="stat"><b>' + (totalQ ? Math.round(totalC / totalQ * 100) : 0) + '%</b><span>정답률</span></div>' +
       '<div class="stat"><b>' + pending.length + '개</b><span>복습할 문제</span></div></div>';
 
-    h += '<h3>📅 날짜별 점수</h3>';
+    h += '<h3>날짜별 점수</h3>';
     h += atts.length
       ? '<table><thead><tr><th>날짜</th><th>수준</th><th>점수</th><th>맞힌 문제</th></tr></thead><tbody>' +
         atts.map(function (a) {
@@ -381,16 +382,16 @@
         }).join('') + '</tbody></table>'
       : '<p class="empty">아직 푼 퀴즈가 없어요. 홈에서 퀴즈를 시작해 보세요!</p>';
 
-    h += '<h3>❌ 오답 노트: 복습이 필요한 문제 (' + pending.length + '개)</h3>';
+    h += '<h3>오답 노트: 복습이 필요한 문제 (' + pending.length + '개)</h3>';
     h += pending.length
       ? pending.map(function (n) {
           var q = Q[n.id];
           return noteCard(q, { meta: esc(q.levelName) + ' · ' + esc(q.category) + ' · 틀린 횟수 ' + n.count + '번 · 마지막으로 틀린 날 ' + fmtShort(n.lastWrong) });
         }).join('')
-      : '<p class="empty">복습할 문제가 없어요. 아주 잘하고 있어요! 👏</p>';
+      : '<p class="empty">복습할 문제가 없어요. 아주 잘하고 있어요!</p>';
 
     if (done.length) {
-      h += '<h3>✅ 다시 풀어서 맞힌 문제 (' + done.length + '개)</h3><ul class="done-list">' +
+      h += '<h3>다시 풀어서 맞힌 문제 (' + done.length + '개)</h3><ul class="done-list">' +
         done.map(function (n) {
           var q = Q[n.id];
           return '<li>' + fullSentence(q, q.answer) + ' <span class="meta">(' + (n.clearedAt ? fmtShort(n.clearedAt) + ' ' : '') + '복습 완료)</span></li>';
@@ -425,7 +426,7 @@
   var clearTimer = null;
   function resetClearButton() {
     var b = $('#btn-clear-records');
-    b.textContent = '🗑️ 이 별명의 기록 지우기';
+    b.textContent = '이 별명의 기록 지우기';
     b.removeAttribute('data-armed');
     if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
   }
@@ -460,23 +461,24 @@
     try { window.print(); } catch (e) { /* 막힌 환경 */ }
   }
   var REPORT_CSS = [
-    'body{margin:0;background:#fff;color:#2b2b2b;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}',
+    '.mark{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.85rem;font-weight:700;margin-right:6px}.mark.ok{background:#e4ede0;color:#33543a}.mark.no{background:#f9e3dd;color:#a8402b}',
+    'body{margin:0;background:#fff;color:#23231f;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}',
     '.report{max-width:800px;margin:0 auto;padding:28px 20px}',
-    'h2{font-size:1.7rem;margin:0 0 4px;color:#2f9e44}',
+    'h2{font-size:1.7rem;margin:0 0 4px;color:#3f5f45}',
     'h3{font-size:1.25rem;margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid #ece4d4}',
     '.meta{color:#6b6b6b;margin:0 0 12px}',
-    '.score-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px;border-radius:14px;background:#fff9db}',
-    '.score-big{font-size:2.6rem;font-weight:800;color:#2f9e44;line-height:1}',
+    '.score-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px;border-radius:14px;background:#fbf1d6}',
+    '.score-big{font-size:2.6rem;font-weight:800;color:#3f5f45;line-height:1}',
     '.score-msg{font-size:1.1rem;font-weight:700;margin:0}',
     '.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}',
     '.stat{background:#f8f9fa;border-radius:12px;padding:10px;text-align:center}',
-    '.stat b{display:block;font-size:1.5rem;color:#2f9e44}.stat span{font-size:.9rem;color:#6b6b6b}',
+    '.stat b{display:block;font-size:1.5rem;color:#3f5f45}.stat span{font-size:.9rem;color:#6b6b6b}',
     'table{width:100%;border-collapse:collapse;font-size:.95rem}',
     'th,td{padding:7px 9px;border-bottom:1px solid #ece4d4;text-align:left;vertical-align:top}th{background:#f8f9fa}',
-    'td b,.nc-sentence b,.done-list b{color:#2f9e44}td.ok{color:#2f9e44;font-weight:700}td.no{color:#e03131;font-weight:700}',
+    'td b,.nc-sentence b,.done-list b{color:#3f5f45}td.ok{color:#3f5f45;font-weight:700}td.no{color:#e03131;font-weight:700}',
     '.note-card{border:2px solid #ffd8a8;background:#fffdf8;border-radius:12px;padding:12px 14px;margin-bottom:10px;break-inside:avoid}',
     '.nc-sentence{font-size:1.08rem;margin:0 0 4px}.nc-mine{margin:0 0 6px;color:#e03131;font-size:.95rem}',
-    '.nc-explain{margin:0 0 6px}.nc-tip{margin:0;background:#fff9db;border-radius:8px;padding:7px 10px}',
+    '.nc-explain{margin:0 0 6px}.nc-tip{margin:0;background:#fbf1d6;border-radius:8px;padding:7px 10px}',
     '.nc-meta{font-size:.85rem;color:#6b6b6b;margin:0 0 4px}.empty{color:#6b6b6b}',
     '.foot{margin-top:30px;font-size:.85rem;color:#868e96}',
     '@media print{.foot{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr,.note-card{break-inside:avoid}}'
